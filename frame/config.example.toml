@@ -28,6 +28,7 @@ hours = 24             # window shown on the frame
 # --- Titles and look (used when this Pi renders, i.e. shoot = true) ----------
 shoot_title = "Arlington, VA"
 shoot_subtitle = "Heard Today"
+shoot_paper = "#f4e5b6"  # cream in local render modes; use "" for the original page colour
 # Set shoot_title = "" to hide the frame title without hiding bird names.
 bird_names = true       # run `birdframe-names on` to show them
 # shoot_headline_px = 42

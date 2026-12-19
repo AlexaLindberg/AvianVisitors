@@ -409,13 +409,23 @@ def _make_js_handler(xbias, ybias, count_exp, pad, label_min_px, auth, misses):
     return handler
 
 
+def _paper_rgb(value):
+    """Parse an optional six-digit CSS hex colour for the printed paper."""
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        raise ValueError("shoot_paper must be a six-digit colour such as #f4e5b6, or empty")
+    return tuple(bytes.fromhex(value[1:]))
+
+
 def shoot(url, out, *, title=None, subtitle=None, vw=600, vh=800, dsf=2,
           headline_px=42, eyebrow_px=18, lowercase=False,
           mat=0.04, collage_vh=52, cluster_xbias=1.0, cluster_ybias=1.2,
           count_exp=0.4, cluster_pad=1, label_min_px=11, small_floor=0.04, window_hours=None,
           timeout_ms=45000, user=None, password=None, species=None, cutout_base=None,
           cutout_local=None, cutout_resolver=None, dims_path=None, masks_path=None,
-          bundle_assets=None, empty_text="listening for birds…", bird_names=False, capture=None):
+          bundle_assets=None, empty_text="listening for birds…", bird_names=False, capture=None, paper=None):
+    paper_rgb = _paper_rgb(paper)
     size = _output_size(vw, vh, dsf)
     pad_side, pad_top, pad_bottom = int(vw * mat), int(vh * mat * 0.92), int(vh * mat)
     auth = "Basic " + base64.b64encode(f"{user}:{password or ''}".encode()).decode() if user else None
@@ -562,10 +572,13 @@ def shoot(url, out, *, title=None, subtitle=None, vw=600, vh=800, dsf=2,
                     expected_responses = {item["src"]: responses.get(item["src"]) for item in layout["images"]}
                     images = _composition_images(layout, responses, dsf)
                     if color is None:
-                        paper = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
-                        color = re.fullmatch(r"rgb\((\d+), (\d+), (\d+)\)", paper)
-                        if not color:
-                            raise RuntimeError("unsupported frame paper color")
+                        color = paper_rgb
+                        if color is None:
+                            css_paper = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
+                            match = re.fullmatch(r"rgb\((\d+), (\d+), (\d+)\)", css_paper)
+                            if not match:
+                                raise RuntimeError("unsupported frame paper color")
+                            color = tuple(map(int, match.groups()))
                     changed = "collage changed during capture"
 
                     def check_snapshot():
@@ -601,7 +614,7 @@ def shoot(url, out, *, title=None, subtitle=None, vw=600, vh=800, dsf=2,
             finally:
                 browser.close()
         # Compose only after Chromium and its driver release their memory.
-        png = capture_art.compose_capture(overlay, images, size, tuple(map(int, color.groups())))
+        png = capture_art.compose_capture(overlay, images, size, color)
         try:
             previous = os.stat(out, follow_symlinks=False)
         except FileNotFoundError:

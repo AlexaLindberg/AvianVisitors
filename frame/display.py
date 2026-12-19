@@ -51,6 +51,7 @@ DEFAULTS = {
     "image_url": "",        # or a published screenshot URL
     "shoot": False,         # or capture inline (needs a browser; the 3 A+ and Zero 2 W both handle it)
     "shoot_title": None, "shoot_subtitle": None,
+    "shoot_paper": "#f4e5b6",  # warm cream; empty uses the source page colour
     "shoot_headline_px": 42, "shoot_eyebrow_px": 18, "shoot_lowercase": False,
     "shoot_mat": 0.04, "shoot_small_floor": 0.04, "shoot_count_exp": 0.65,
     "bird_names": False,
@@ -386,7 +387,7 @@ def obtain_image(cfg, species=None, bundle=None, *, capture=None):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         shoot_birdweather(out, species, title=cfg["shoot_title"], subtitle=cfg["shoot_subtitle"],
                           timeout_ms=cfg["timeout"] * 1000, bird_names=cfg["bird_names"],
-                          capture=capture, **bundle_options)
+                          capture=capture, paper=cfg.get("shoot_paper"), **bundle_options)
         return Image.open(out).convert("RGB")
     if cfg["shoot"]:
         from shoot import shoot
@@ -397,7 +398,7 @@ def obtain_image(cfg, species=None, bundle=None, *, capture=None):
               lowercase=cfg["shoot_lowercase"], mat=cfg["shoot_mat"],
               small_floor=cfg["shoot_small_floor"], count_exp=cfg["shoot_count_exp"], timeout_ms=cfg["timeout"] * 1000,
               user=cfg["basic_user"], password=cfg["basic_pass"], window_hours=cfg["hours"],
-              bird_names=cfg["bird_names"], capture=capture, **bundle_options)
+              bird_names=cfg["bird_names"], capture=capture, paper=cfg.get("shoot_paper"), **bundle_options)
         return Image.open(out).convert("RGB")
     if bundle is not None:
         raise ValueError(
