@@ -228,7 +228,7 @@ def _centroid_x(img, paper):
 # Content layout inside the A5 opening: the title and collage are sized
 # independently (as fractions of the opening width), so tuning one leaves the
 # other untouched. gap is a fraction of the opening height.
-TITLE_H_FRAC, COLLAGE_FRAC, GAP_FRAC = 0.065, 0.66, 0.1
+TITLE_H_FRAC, COLLAGE_FRAC, GAP_FRAC = 0.07, 0.76, 0.07
 
 
 def mat_and_center(img, mat, opening):
@@ -387,7 +387,7 @@ def obtain_image(cfg, species=None, bundle=None, *, capture=None):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         shoot_birdweather(out, species, title=cfg["shoot_title"], subtitle=cfg["shoot_subtitle"],
                           timeout_ms=cfg["timeout"] * 1000, bird_names=cfg["bird_names"],
-                          capture=capture, paper=cfg.get("shoot_paper"), **bundle_options)
+                          capture=capture, paper=cfg.get("shoot_paper"), eyebrow_px=cfg["shoot_eyebrow_px"], **bundle_options)
         return Image.open(out).convert("RGB")
     if cfg["shoot"]:
         from shoot import shoot

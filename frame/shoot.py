@@ -212,10 +212,10 @@ def _frame_css(headline_px, eyebrow_px, lowercase, pad_top, pad_side, pad_bottom
         f".view#v0 {{ height: 100% !important; flex: 1 1 100% !important; padding: 6px 0 !important; }}"
         f".gcollage {{ max-width: none !important; }}"
         f".static-head {{ padding: 0 8px 14px !important; }}"
-        f".static-head .pre {{ font-size: {eyebrow_px}px !important; }}"
+        f".static-head .pre {{ font-size: {eyebrow_px}px !important; color: #000 !important; font-weight: 600 !important; }}"
         f".static-head h1 {{ font-size: {headline_px}px !important; }}"
         ".gtile-label text { fill: #000 !important; filter: none !important;"
-        " font-weight: 400 !important; }"
+        " font-weight: 600 !important; }"
         ".empty-nest .empty { font-size: 18px !important; font-weight: 650 !important;"
         " letter-spacing: 0.12em !important; color: #242424 !important; }"
     )
