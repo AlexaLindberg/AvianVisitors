@@ -134,6 +134,13 @@ def compose_capture(overlay: Image.Image, images: list, size: tuple, paper: tupl
                     canvas.alpha_composite(layer, (origin[0] - padding + round(sx), origin[1] - padding + round(sy)))
                     alpha.close()
                     layer.close()
+                pad = 2
+                with Image.new("L", (art.width + 2 * pad, art.height + 2 * pad)) as mask:
+                    mask.paste(art.getchannel("A"), (pad, pad))
+                    with mask.filter(ImageFilter.MaxFilter(3)) as edge:
+                        with Image.new("RGBA", mask.size, "#655442") as ink:
+                            ink.putalpha(edge)
+                            canvas.alpha_composite(ink, (origin[0] - pad, origin[1] - pad))
                 canvas.alpha_composite(art, origin)
     canvas.alpha_composite(overlay)
     output = io.BytesIO()
