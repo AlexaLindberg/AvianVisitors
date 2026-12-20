@@ -387,7 +387,7 @@ def obtain_image(cfg, species=None, bundle=None, *, capture=None):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         shoot_birdweather(out, species, title=cfg["shoot_title"], subtitle=cfg["shoot_subtitle"],
                           timeout_ms=cfg["timeout"] * 1000, bird_names=cfg["bird_names"],
-                          capture=capture, paper=cfg.get("shoot_paper"), eyebrow_px=cfg["shoot_eyebrow_px"], **bundle_options)
+                          capture=capture, paper=cfg.get("shoot_paper"), eyebrow_px=cfg["shoot_eyebrow_px"], headline_px=cfg.get("_configured_birdweather_headline_px", 39), **bundle_options)
         return Image.open(out).convert("RGB")
     if cfg["shoot"]:
         from shoot import shoot
@@ -488,7 +488,10 @@ def load_config(path):
     cfg = dict(DEFAULTS)
     if path:
         with open(os.path.expanduser(path), "rb") as f:
-            cfg.update(tomllib.load(f))
+            overrides = tomllib.load(f)
+            cfg.update(overrides)
+            if "shoot_headline_px" in overrides:
+                cfg["_configured_birdweather_headline_px"] = overrides["shoot_headline_px"]
     return cfg
 
 

@@ -124,3 +124,15 @@ python3 generate_illustrations.py --station-id 12345 --gemini-key YOUR_GEMINI_KE
 ```
 
 It generates only the species you're missing. `--country` supports non-US postcodes, and `--sample` controls how many top species are checked.
+
+## Local Avian Visitors site and frame settings
+
+From your Mac, start the preview on the frame Pi through an SSH tunnel:
+
+```sh
+ssh -t -o ExitOnForwardFailure=yes -L 8767:127.0.0.1:8767 pi@birdpic.local 'cd ~/AvianVisitors/frame && .venv/bin/python avian_display_settings.py --port 8767'
+```
+
+Open [Avian Visitors](http://localhost:8767/). Use **Frame settings** in the menu or go straight to [the settings page](http://localhost:8767/settings). In microphone mode the home page opens your BirdNET-Pi site; the local settings link still works. The preview listens only on the Pi's loopback interface. BirdWeather recordings use `ffmpeg` if installed.
+
+To update the site, stop the preview with Ctrl+C, run `cd ~/AvianVisitors && git pull --ff-only` on the frame Pi, then restart the preview. The frame uses its existing `~/.birdframe/config.toml`; updates do not require reinstalling it.
